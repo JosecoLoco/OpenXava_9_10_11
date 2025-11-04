@@ -1,0 +1,39 @@
+/*C2*/SET SCHEMA PUBLIC
+DISCONNECT
+/*C3*/SET SCHEMA PUBLIC
+\u000d\u000a    create table Autor (\u000d\u000a       oid varchar(32) not null,\u000d\u000a        nombre varchar(50),\u000d\u000a        primary key (oid)\u000d\u000a    )
+\u000d\u000a    create table Categoria (\u000d\u000a       oid varchar(32) not null,\u000d\u000a        descripcion varchar(50),\u000d\u000a        primary key (oid)\u000d\u000a    )
+\u000d\u000a    create table Cliente (\u000d\u000a       numero integer not null,\u000d\u000a        codigoPostal integer,\u000d\u000a        municipio varchar(20),\u000d\u000a        provincia varchar(30),\u000d\u000a        viaPublica varchar(30),\u000d\u000a        nombre varchar(50),\u000d\u000a        primary key (numero)\u000d\u000a    )
+\u000d\u000a    create table DocumentoComercial (\u000d\u000a       DTYPE varchar(31) not null,\u000d\u000a        oid varchar(32) not null,\u000d\u000a        anyo integer,\u000d\u000a        fecha date,\u000d\u000a        importeTotal numeric(19,2),\u000d\u000a        iva numeric(19,2),\u000d\u000a        numero integer,\u000d\u000a        observaciones varchar(255),\u000d\u000a        porcentajeIVA numeric(2,0),\u000d\u000a        cliente_numero integer not null,\u000d\u000a        factura_oid varchar(32),\u000d\u000a        primary key (oid)\u000d\u000a    )
+\u000d\u000a    create table DocumentoComercial_detalles (\u000d\u000a       DocumentoComercial_oid varchar(32) not null,\u000d\u000a        cantidad integer not null,\u000d\u000a        precioPorUnidad numeric(19,2),\u000d\u000a        producto_numero integer\u000d\u000a    )
+\u000d\u000a    create table Producto (\u000d\u000a       numero integer not null,\u000d\u000a        descripcion varchar(50),\u000d\u000a        fotos varchar(32),\u000d\u000a        observaciones varchar(255),\u000d\u000a        precio numeric(19,2),\u000d\u000a        autor_oid varchar(32),\u000d\u000a        categoria_oid varchar(32),\u000d\u000a        primary key (numero)\u000d\u000a    )
+\u000d\u000a    alter table DocumentoComercial \u000d\u000a       add constraint FKqxvhhtdl5x1bljcimyej4mksx \u000d\u000a       foreign key (cliente_numero) \u000d\u000a       references Cliente
+\u000d\u000a    alter table DocumentoComercial \u000d\u000a       add constraint FK4lhtu14i3f0y8m4ohuxww2b48 \u000d\u000a       foreign key (factura_oid) \u000d\u000a       references DocumentoComercial
+\u000d\u000a    alter table DocumentoComercial_detalles \u000d\u000a       add constraint FKgyn78bk9nimdbk5uxm7ioiib1 \u000d\u000a       foreign key (producto_numero) \u000d\u000a       references Producto
+\u000d\u000a    alter table DocumentoComercial_detalles \u000d\u000a       add constraint FKq37xaecvr7po697tmegcffoba \u000d\u000a       foreign key (DocumentoComercial_oid) \u000d\u000a       references DocumentoComercial
+\u000d\u000a    alter table Producto \u000d\u000a       add constraint FKmtkejrnklbkimttu99b9jqufw \u000d\u000a       foreign key (autor_oid) \u000d\u000a       references Autor
+\u000d\u000a    alter table Producto \u000d\u000a       add constraint FKc81rcy0vfdn5ewnap5scabhd3 \u000d\u000a       foreign key (categoria_oid) \u000d\u000a       references Categoria
+INSERT INTO AUTOR VALUES('402881df9a507c28019a507c90f10000','Jose')
+COMMIT
+INSERT INTO CATEGORIA VALUES('402881df9a507c28019a507cd0500001','Software')
+COMMIT
+INSERT INTO CLIENTE VALUES(1,12345,'quito','pichincha','granados','juan')
+COMMIT
+INSERT INTO AUTOR VALUES('402881df9a507c28019a507da4810002','jose')
+COMMIT
+INSERT INTO CATEGORIA VALUES('402881df9a507c28019a507dc0990003','Software')
+COMMIT
+INSERT INTO PRODUCTO VALUES(1,'Cleancode',NULL,'1',10.00,'402881df9a507c28019a507da4810002','402881df9a507c28019a507dc0990003')
+COMMIT
+INSERT INTO DOCUMENTOCOMERCIAL VALUES('Factura','402881df9a507c28019a507e30180004',2025,'2025-11-04',0.00,0.00,1,'',NULL,1,NULL)
+INSERT INTO DOCUMENTOCOMERCIAL_DETALLES VALUES('402881df9a507c28019a507e30180004',0,10.00,1)
+COMMIT
+INSERT INTO AUTOR VALUES('402881df9a507c28019a507fb0060005','Julian')
+COMMIT
+/*C4*/SET SCHEMA PUBLIC
+DELETE FROM DOCUMENTOCOMERCIAL WHERE OID='402881df9a507c28019a507e30180004'
+INSERT INTO DOCUMENTOCOMERCIAL VALUES('Factura','402881df9a507c28019a507e30180004',2025,'2025-11-04',10.00,0.00,1,'',NULL,1,NULL)
+COMMIT
+DELETE FROM DOCUMENTOCOMERCIAL_DETALLES WHERE DOCUMENTOCOMERCIAL_OID='402881df9a507c28019a507e30180004' AND CANTIDAD=0 AND PRECIOPORUNIDAD=10.00 AND PRODUCTO_NUMERO=1
+INSERT INTO DOCUMENTOCOMERCIAL_DETALLES VALUES('402881df9a507c28019a507e30180004',1,10.00,1)
+COMMIT
